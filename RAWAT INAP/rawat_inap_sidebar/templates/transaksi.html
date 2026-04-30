@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container fade-in">
+
+    <h1>Transaksi Pasien</h1>
+
+    <form method="POST" action="/simpan_transaksi">
+        <div class="form-title">Form Transaksi Baru</div>
+
+        <label>Pilih Pasien</label>
+        <select name="pasien" required>
+            <option value="">-- Pilih Pasien --</option>
+            {% for p in pasien %}
+            <option value="{{ p.nik }}">{{ p.nama_pasien }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Pilih Tindakan</label>
+        <select name="tindakan" id="tindakan" onchange="hitungBiaya()" required>
+            <option value="">-- Pilih Tindakan --</option>
+            {% for t in tindakan %}
+            <option value="{{ t.id_tindakan }}" data-harga="{{ t.harga }}">{{ t.nama_tindakan }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Total Biaya (Rp)</label>
+        <input type="number" name="biaya" id="biaya" readonly placeholder="Otomatis terisi">
+
+        <div id="rawatBox" style="display:none;">
+            <label>Jumlah Malam</label>
+            <input type="number" id="malam" value="1" min="1" onchange="hitungBiaya()">
+        </div>
+
+        <label>Pilih Obat (opsional)</label>
+        <select name="obat">
+            <option value="">-- Tanpa Obat --</option>
+            {% for o in obat %}
+            <option value="{{ o.id_obat }}">{{ o.nama_obat }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Jumlah Obat</label>
+        <input type="number" name="jumlah" placeholder="Jumlah obat">
+
+        <button type="submit">Simpan Transaksi</button>
+    </form>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+
+<script>
+function hitungBiaya() {
+    let select = document.getElementById("tindakan");
+    let harga = select.options[select.selectedIndex].getAttribute("data-harga");
+    let biaya = document.getElementById("biaya");
+    let rawatBox = document.getElementById("rawatBox");
+    if (!harga) return;
+    let nama = select.options[select.selectedIndex].text.toLowerCase();
+    if (nama.includes("rawat")) {
+        rawatBox.style.display = "block";
+        let malam = document.getElementById("malam").value;
+        biaya.value = harga * malam;
+    } else {
+        rawatBox.style.display = "none";
+        biaya.value = harga;
+    }
+}
+</script>
+</body>
+</html>

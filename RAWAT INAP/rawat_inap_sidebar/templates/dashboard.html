@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Klinik Rawat Inap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="with-sidebar">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <span class="brand-icon">🏥</span>
+        <span class="brand-name">Klinik Rawat Inap</span>
+    </div>
+
+    <!-- Profile -->
+    <div class="sidebar-profile">
+        {% if session.role == 'admin' %}
+        <div class="profile-avatar admin-avatar">👑</div>
+        <div class="profile-info">
+            <div class="profile-name">Administrator</div>
+            <div class="profile-role role-admin">Admin</div>
+        </div>
+        {% elif session.role == 'dokter' %}
+        <div class="profile-avatar dokter-avatar">👨‍⚕️</div>
+        <div class="profile-info">
+            <div class="profile-name">Dokter</div>
+            <div class="profile-role role-dokter">Dokter</div>
+        </div>
+        {% elif session.role == 'perawat' %}
+        <div class="profile-avatar perawat-avatar">👩‍⚕️</div>
+        <div class="profile-info">
+            <div class="profile-name">Perawat</div>
+            <div class="profile-role role-perawat">Perawat</div>
+        </div>
+        {% else %}
+        <div class="profile-avatar">👤</div>
+        <div class="profile-info">
+            <div class="profile-name">Pengguna</div>
+            <div class="profile-role">{{ session.role }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+        <div class="nav-label">Menu Utama</div>
+
+        <a href="/rawat" class="nav-item">
+            <span class="nav-icon">🛏️</span>
+            <span>Rawat Inap</span>
+        </a>
+        <a href="/dokter" class="nav-item">
+            <span class="nav-icon">👨‍⚕️</span>
+            <span>Dokter</span>
+        </a>
+        <a href="/perawat" class="nav-item">
+            <span class="nav-icon">👩‍⚕️</span>
+            <span>Perawat</span>
+        </a>
+        <a href="/pasien" class="nav-item">
+            <span class="nav-icon">🧑</span>
+            <span>Pasien</span>
+        </a>
+        <a href="/apotek" class="nav-item">
+            <span class="nav-icon">💊</span>
+            <span>Apotek</span>
+        </a>
+
+        {% if session.role == 'admin' %}
+        <div class="nav-label">Keuangan</div>
+        <a href="/transaksi" class="nav-item">
+            <span class="nav-icon">💳</span>
+            <span>Transaksi</span>
+        </a>
+        <a href="/data_transaksi" class="nav-item highlight-nav">
+            <span class="nav-icon">📊</span>
+            <span>Data Transaksi</span>
+        </a>
+        {% endif %}
+
+        <div class="nav-label">Akun</div>
+        <a href="/logout" class="nav-item danger-nav">
+            <span class="nav-icon">🚪</span>
+            <span>Logout</span>
+        </a>
+    </nav>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content fade-in">
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1>📊 Dashboard</h1>
+            <span class="topbar-sub">Selamat datang, <strong>{{ session.role | capitalize }}</strong></span>
+        </div>
+        <div class="topbar-date" id="liveDate"></div>
+    </div>
+
+    <!-- STATISTIK -->
+    <div class="stats">
+        <div class="stat-card blue">
+            <div class="label">Total Pasien</div>
+            <h2>{{ pasien }}</h2>
+            <div class="sub">Terdaftar di sistem</div>
+        </div>
+        <div class="stat-card green">
+            <div class="label">Transaksi</div>
+            <h2>{{ transaksi }}</h2>
+            <div class="sub">Total transaksi</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="label">Pendapatan</div>
+            <h2>Rp {{ "{:,.0f}".format(uang) }}</h2>
+            <div class="sub">Total pendapatan</div>
+        </div>
+    </div>
+
+    <!-- CHART KEUANGAN -->
+    <div class="chart-box">
+        <div class="chart-header">
+            <div class="chart-title">📈 Grafik Keuangan</div>
+            <div class="chart-tabs">
+                <button class="chart-tab active" onclick="switchChart('harian', this)">Harian</button>
+                <button class="chart-tab" onclick="switchChart('jam', this)">Per Jam</button>
+            </div>
+        </div>
+
+        <!-- Chart Harian -->
+        <div id="chart-harian">
+            <canvas id="myChart" height="80"></canvas>
+        </div>
+
+        <!-- Chart Per Jam -->
+        <div id="chart-jam" style="display:none;">
+            <div class="jam-info">
+                <span class="jam-badge">⏰ Laporan Per Jam — Hari Ini</span>
+            </div>
+            <canvas id="chartJam" height="80"></canvas>
+            <div class="jam-summary" id="jamSummary"></div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+/* ===== LIVE DATE ===== */
+function updateDate() {
+    const now = new Date();
+    const options = { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' };
+    document.getElementById('liveDate').textContent = now.toLocaleDateString('id-ID', options);
+}
+updateDate();
+setInterval(updateDate, 60000);
+
+/* ===== CHART HARIAN ===== */
+const labels = [
+    {% for c in chart %}"{{ c.tanggal }}",{% endfor %}
+];
+const dataHarian = [
+    {% for c in chart %}{{ c.total }},{% endfor %}
+];
+
+const chartHarian = new Chart(document.getElementById('myChart'), {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Pendapatan Harian',
+            data: dataHarian,
+            fill: true,
+            tension: 0.4,
+            borderColor: '#2563EB',
+            backgroundColor: 'rgba(37,99,235,0.08)',
+            pointBackgroundColor: '#2563EB',
+            pointRadius: 5,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: true, labels: { color: '#374151', font: { size: 12 } } },
+            tooltip: {
+                callbacks: {
+                    label: ctx => 'Rp ' + ctx.raw.toLocaleString('id-ID')
+                }
+            }
+        },
+        scales: {
+            y: {
+                grid: { color: '#F3F4F6' },
+                ticks: {
+                    color: '#9CA3AF',
+                    callback: v => 'Rp ' + v.toLocaleString('id-ID')
+                }
+            },
+            x: { grid: { display: false }, ticks: { color: '#9CA3AF' } }
+        }
+    }
+});
+
+/* ===== CHART PER JAM ===== */
+const dataPerJam = {{ chart_jam | tojson }};
+
+function buildJamChart() {
+    const hours = Array.from({length: 24}, (_, i) => String(i).padStart(2,'0') + ':00');
+    const values = Array(24).fill(0);
+
+    dataPerJam.forEach(item => {
+        const h = parseInt(item.jam);
+        if (h >= 0 && h < 24) values[h] = parseFloat(item.total) || 0;
+    });
+
+    const peakVal = Math.max(...values);
+    const peakHour = values.indexOf(peakVal);
+
+    new Chart(document.getElementById('chartJam'), {
+        type: 'bar',
+        data: {
+            labels: hours,
+            datasets: [{
+                label: 'Pendapatan Per Jam',
+                data: values,
+                backgroundColor: values.map((v, i) =>
+                    i === peakHour && v > 0 ? 'rgba(37,99,235,0.85)' : 'rgba(37,99,235,0.25)'
+                ),
+                borderColor: values.map((v, i) =>
+                    i === peakHour && v > 0 ? '#1D4ED8' : 'rgba(37,99,235,0.4)'
+                ),
+                borderWidth: 1,
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => 'Rp ' + ctx.raw.toLocaleString('id-ID')
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    grid: { color: '#F3F4F6' },
+                    ticks: {
+                        color: '#9CA3AF',
+                        callback: v => 'Rp ' + v.toLocaleString('id-ID')
+                    }
+                },
+                x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: { size: 10 } } }
+            }
+        }
+    });
+
+    // Summary jam
+    const total = values.reduce((a,b) => a+b, 0);
+    const aktif = values.filter(v => v > 0).length;
+    const peakLabel = peakVal > 0 ? hours[peakHour] : 'Tidak ada';
+    document.getElementById('jamSummary').innerHTML = `
+        <div class="jam-stat"><span>🏆 Jam Tersibuk</span><strong>${peakLabel}</strong></div>
+        <div class="jam-stat"><span>💰 Total Hari Ini</span><strong>Rp ${total.toLocaleString('id-ID')}</strong></div>
+        <div class="jam-stat"><span>⏱️ Jam Aktif</span><strong>${aktif} jam</strong></div>
+    `;
+}
+
+let jamBuilt = false;
+
+/* ===== TAB SWITCH ===== */
+function switchChart(type, btn) {
+    document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    if (type === 'harian') {
+        document.getElementById('chart-harian').style.display = '';
+        document.getElementById('chart-jam').style.display = 'none';
+    } else {
+        document.getElementById('chart-harian').style.display = 'none';
+        document.getElementById('chart-jam').style.display = '';
+        if (!jamBuilt) { buildJamChart(); jamBuilt = true; }
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Klinik Rawat Inap</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='statlog.css') }}">
+</head>
+<body>
+
+<div class="login-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <div class="overlay"></div>
+        <div class="left-content">
+            <h1>The Sanctuary of Clinical Excellence.</h1>
+            <p>
+                A professional environment designed to reduce cognitive load 
+                and prioritize patient care through soft minimalism.
+            </p>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+        <div class="login-container">
+
+            <h2>Akses Profesional</h2>
+            <p class="subtitle">Pilih role</p>
+
+            <!-- ROLE -->
+            <div class="role-box">
+                <div class="role-btn" onclick="pilihRole(this,'admin')">Admin</div>
+                <div class="role-btn active" onclick="pilihRole(this,'dokter')">Dokter</div>
+                <div class="role-btn" onclick="pilihRole(this,'perawat')">Perawat</div>
+            </div>
+
+            <form method="POST" onsubmit="showLoading()">
+                <input type="hidden" name="role" id="role" value="dokter">
+
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Contoh : admin" required>
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit">Login →</button>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function pilihRole(el, role) {
+    document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("role").value = role;
+}
+
+function showLoading() {
+    // optional kalau mau loading
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Dokter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container slide-up">
+
+    <h1>Data Dokter</h1>
+
+    <form method="POST" action="/tambah_dokter">
+        <div class="form-title">Tambah Dokter Baru</div>
+        <label>Nama Dokter</label>
+        <input type="text" name="nama" placeholder="Nama lengkap dokter" required>
+        <label>Spesialis</label>
+        <input type="text" name="spesialis" placeholder="Contoh: Umum, Jantung, Anak" required>
+        <button type="submit">Tambah Dokter</button>
+    </form>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <span>Daftar Dokter</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Dokter</th>
+                    <th>Spesialis</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in dokter %}
+                <tr>
+                    <td>{{ d.id_dokter }}</td>
+                    <td>{{ d.nama_dokter }}</td>
+                    <td>{{ d.spesialis }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+
+<div id="toast" class="toast info"><div class="toast-dot"></div><div><div class="toast-title">Halaman siap</div><div class="toast-msg">Data dokter dimuat</div></div></div>
+
+<script>
+function showToast(message, type="success") {
+    const toast = document.getElementById("toast");
+    toast.className = "toast show " + type;
+    setTimeout(() => { toast.className = "toast"; }, 3000);
+}
+window.onload = () => showToast("", "info");
+</script>
+</body>
+</html>
