@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Struk — Klinik Rawat Inap</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #F3F4F6; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+
+        .struk {
+            background: #fff;
+            width: 340px;
+            border-radius: 16px;
+            border: 0.5px solid #E5E7EB;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .struk-header {
+            background: #2563EB;
+            color: #fff;
+            text-align: center;
+            padding: 20px 16px;
+        }
+        .struk-header h3 { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
+        .struk-header p  { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+
+        .struk-body { padding: 16px; }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #6B7280;
+            margin: 12px 0 4px;
+        }
+
+        .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 0.5px solid #F3F4F6; font-size: 13px; }
+        .row:last-child { border-bottom: none; }
+        .row .label { color: #9CA3AF; }
+        .row .val   { color: #111827; font-weight: 500; text-align: right; max-width: 55%; }
+
+        .divider { border: none; border-top: 1px dashed #E5E7EB; margin: 10px 0; }
+
+        .subtotal-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; color: #374151; }
+        .grand-total  { display: flex; justify-content: space-between; padding: 12px 0 4px; font-size: 15px; font-weight: 700; color: #111827; }
+
+        .badge-kelas {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge-Reguler { background:#DBEAFE; color:#1D4ED8; }
+        .badge-VIP     { background:#FEF3C7; color:#B45309; }
+        .badge-Premium { background:#F3E8FF; color:#7C3AED; }
+
+        .actions { display: flex; gap: 8px; margin-top: 20px; width: 340px; }
+        .btn-print { flex: 1; padding: 11px; background: #2563EB; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .btn-edit  { flex: 1; padding: 11px; background: #F59E0B; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+        .btn-back  { flex: 1; padding: 11px; background: #F3F4F6; color: #374151; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; font-weight: 500; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .struk { box-shadow: none; border: none; }
+            .actions { display: none; }
+        }
+    </style>
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+
+<div class="struk">
+    <div class="struk-header">
+        <h3>KLINIK RAWAT INAP</h3>
+        <p>Bukti Pembayaran — No. {{ t.id_transaksi }}</p>
+    </div>
+    <div class="struk-body">
+
+      <!-- Info Pasien -->
+        <div class="section-label">Data Pasien</div>
+        <div class="row"><span class="label">Pasien</span><span class="val">{{ t.nama_pasien }}</span></div>
+        <div class="row"><span class="label">Tanggal</span><span class="val">{{ t.tanggal }}</span></div>
+        {% if t.keluhan %}
+        <div class="row"><span class="label">Keluhan</span><span class="val">{{ t.keluhan }}</span></div>
+        {% endif %}
+
+        <!-- Info Dokter -->
+        {% if t.nama_dokter and t.nama_dokter != '-' %}
+        <hr class="divider">
+        <div class="section-label">Tenaga Medis</div>
+        <div class="row"><span class="label">Dokter</span><span class="val">{{ t.nama_dokter }}</span></div>
+        <div class="row"><span class="label">Spesialis</span><span class="val">{{ t.spesialis_dokter }}</span></div>
+        {% endif %}
+
+        <!-- Info Dokter -->
+        {% if t.nama_dokter and t.nama_dokter != '-' %}
+        <hr class="divider">
+        <div class="section-label">Tenaga Medis</div>
+        <div class="row"><span class="label">Dokter</span><span class="val">{{ t.nama_dokter }}</span></div>
+        <div class="row"><span class="label">Spesialis</span><span class="val">{{ t.spesialis_dokter }}</span></div>
+        {% endif %}
+
+        <!-- Info Kamar (jika ada rawat inap) -->
+        {% if t.nama_ruangan and t.nama_ruangan != '-' %}
+        <hr class="divider">
+        <div class="section-label">Rawat Inap</div>
+        <div class="row">
+            <span class="label">Ruangan</span>
+            <span class="val">
+                {{ t.nama_ruangan }} — {{ t.nomor_kasur }}
+                <span class="badge-kelas badge-{{ t.kelas }}">{{ t.kelas }}</span>
+            </span>
+        </div>
+        <div class="row"><span class="label">Masuk</span><span class="val">{{ t.tanggal_masuk }}</span></div>
+        {% if t.tanggal_keluar %}
+        <div class="row"><span class="label">Keluar</span><span class="val">{{ t.tanggal_keluar }}</span></div>
+        <div class="row"><span class="label">Lama Inap</span><span class="val">{{ t.jumlah_hari }} hari</span></div>
+        {% endif %}
+        {% endif %}
+
+        <!-- Rincian Biaya -->
+        <hr class="divider">
+        <div class="section-label">Rincian Biaya</div>
+
+        {% if t.biaya_kamar and t.biaya_kamar > 0 %}
+        <div class="subtotal-row"><span>Biaya Kamar</span><span>Rp {{ "{:,.0f}".format(t.biaya_kamar) }}</span></div>
+        {% endif %}
+
+        {% if t.nama_tindakan and t.nama_tindakan != '-' %}
+        <div class="subtotal-row"><span>{{ t.nama_tindakan }}</span><span>Rp {{ "{:,.0f}".format(t.biaya_tindakan) }}</span></div>
+        {% endif %}
+
+        {% if detail %}
+        {% for d in detail %}
+        <div class="subtotal-row"><span>{{ d.nama_obat }} x{{ d.jumlah }}</span><span>Rp {{ "{:,.0f}".format(d.subtotal) }}</span></div>
+        {% endfor %}
+        {% endif %}
+
+        <hr class="divider">
+        <div class="grand-total"><span>Total Pembayaran</span><span>Rp {{ "{:,.0f}".format(total) }}</span></div>
+
+        <!-- Metode Pembayaran -->
+        <hr class="divider">
+        <div class="row">
+            <span class="label">Metode Pembayaran</span>
+            <span class="val">
+                {% if t.metode_pembayaran == 'Cash' %}💵 Cash
+                {% elif t.metode_pembayaran == 'Transfer Bank' %}🏦 Transfer Bank
+                {% elif t.metode_pembayaran == 'BPJS' %}🏥 BPJS
+                {% elif t.metode_pembayaran == 'Asuransi' %}📋 Asuransi
+                {% else %}{{ t.metode_pembayaran or 'Cash' }}
+                {% endif %}
+            </span>
+        </div>
+
+    </div>
+</div>
+
+<div class="actions">
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak</button>
+    <a href="/edit_transaksi/{{ t.id_transaksi }}" class="btn-edit">✏️ Edit</a>
+    <a href="/data_transaksi" class="btn-back">← Kembali</a>
+</div>
+
+</body>
+</html>

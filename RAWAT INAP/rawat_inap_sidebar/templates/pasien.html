@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pasien</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container fade-in">
+
+    <h1>Pendaftaran Pasien</h1>
+
+    <form method="POST" action="/tambah_pasien">
+        <div class="form-title">Form Data Pasien</div>
+        <label>NIK</label>
+        <input type="text" name="nik" placeholder="Nomor Induk Kependudukan" required>
+        <label>No. Rekam Medis</label>
+        <input type="text" name="rm" placeholder="Contoh: RM001" required>
+        <label>Nama Pasien</label>
+        <input type="text" name="nama" placeholder="Nama lengkap" required>
+        <label>Tanggal Lahir</label>
+        <input type="date" name="tgl" required>
+        <label>Jenis Kelamin</label>
+        <select name="jk" required>
+            <option value="">Pilih jenis kelamin</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+        </select>
+        <label>Alamat</label>
+        <input type="text" name="alamat" placeholder="Alamat lengkap" required>
+        <label>Tanggal Daftar</label>
+        <input type="date" name="daftar" required>
+        <button type="submit">Daftar Pasien</button>
+    </form>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <span>Daftar Pasien</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>NIK</th>
+                    <th>Nama Pasien</th>
+                    <th>Jenis Kelamin</th>
+                    <th>Alamat</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pasien %}
+                <tr>
+                    <td>{{ p.nik }}</td>
+                    <td>{{ p.nama_pasien }}</td>
+                    <td>{{ p.jenis_kelamin }}</td>
+                    <td>{{ p.alamat }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+
+<div id="toast" class="toast info"><div class="toast-dot"></div><div><div class="toast-title">Halaman siap</div><div class="toast-msg">Data pasien dimuat</div></div></div>
+
+<script>
+document.querySelectorAll("form").forEach(form => {
+    form.addEventListener("submit", function() {
+        const btn = form.querySelector("button");
+        btn.classList.add("loading");
+        btn.innerText = "Menyimpan...";
+    });
+});
+
+function showToast(message, type="success") {
+    const toast = document.getElementById("toast");
+    toast.className = "toast show " + type;
+    setTimeout(() => { toast.className = "toast"; }, 3000);
+}
+window.onload = () => showToast("Halaman siap!", "info");
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Struk — Klinik Rawat Inap</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #F3F4F6; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+
+        .struk {
+            background: #fff;
+            width: 320px;
+            border-radius: 16px;
+            border: 0.5px solid #E5E7EB;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .struk-header {
+            background: #2563EB;
+            color: #fff;
+            text-align: center;
+            padding: 20px 16px;
+        }
+
+        .struk-header h3 { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
+        .struk-header p  { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+
+        .struk-body { padding: 16px; }
+
+        .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid #F3F4F6; font-size: 13px; }
+        .row:last-child { border-bottom: none; }
+        .row .label { color: #9CA3AF; }
+        .row .val   { color: #111827; font-weight: 500; }
+
+        .divider { border: none; border-top: 1px dashed #E5E7EB; margin: 8px 0; }
+
+        .total-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 15px; font-weight: 700; color: #111827; }
+
+        .actions { display: flex; gap: 8px; margin-top: 20px; }
+        .btn-print { flex: 1; padding: 11px; background: #2563EB; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .btn-back  { flex: 1; padding: 11px; background: #F3F4F6; color: #374151; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .struk { box-shadow: none; border: none; }
+            .actions { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="struk">
+    <div class="struk-header">
+        <h3>KLINIK RAWAT INAP</h3>
+        <p>Bukti Pembayaran Pasien</p>
+    </div>
+    <div class="struk-body">
+        <div class="row"><span class="label">Pasien</span><span class="val">{{ t.nama_pasien }}</span></div>
+        <div class="row"><span class="label">Tindakan</span><span class="val">{{ t.nama_tindakan }}</span></div>
+        <div class="row"><span class="label">Biaya Tindakan</span><span class="val">Rp {{ "{:,.0f}".format(t.biaya_tindakan) }}</span></div>
+
+        {% if detail %}
+        <hr class="divider">
+        {% for d in detail %}
+        <div class="row"><span class="label">{{ d.nama_obat }} x {{ d.jumlah }}</span><span class="val">Rp {{ "{:,.0f}".format(d.subtotal) }}</span></div>
+        {% endfor %}
+        {% endif %}
+
+        <hr class="divider">
+        <div class="total-row"><span>Total</span><span>Rp {{ "{:,.0f}".format(total) }}</span></div>
+    </div>
+</div>
+
+<div class="actions" style="width:320px;">
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak Struk</button>
+    <a href="/data_transaksi" class="btn-back">← Kembali</a>
+</div>
+
+</body>
+</html>

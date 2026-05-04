@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaksi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .info-readonly {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+        .info-readonly strong { color: #111827; }
+        .note { font-size: 12px; color: #9CA3AF; margin-top: -8px; margin-bottom: 12px; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+        .badge-Reguler { background:#DBEAFE; color:#1D4ED8; }
+        .badge-VIP     { background:#FEF3C7; color:#B45309; }
+        .badge-Premium { background:#F3E8FF; color:#7C3AED; }
+        .btn-warning { background: #F59E0B; color:#fff; }
+    </style>
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+<div class="container fade-in">
+
+    <h1>Edit Transaksi #{{ trx.id_transaksi }}</h1>
+
+    <!-- Info yang tidak bisa diubah -->
+    <div class="info-readonly">
+        <strong>Pasien:</strong> {{ trx.nama_pasien }}<br>
+        <strong>Tanggal:</strong> {{ trx.tanggal }}<br>
+        <strong>Biaya Kamar:</strong> Rp {{ "{:,.0f}".format(trx.biaya_kamar) }}
+        <em style="font-size:11px;color:#9CA3AF;"> (tidak dapat diubah)</em>
+    </div>
+
+    <form method="POST" action="/edit_transaksi/{{ trx.id_transaksi }}">
+        <div class="form-title">Ubah Tindakan & Obat</div>
+
+        <!-- Tindakan -->
+        <label>Tindakan Medis</label>
+        <select name="tindakan" id="pilih_tindakan" onchange="hitungTotal()">
+            <option value="">-- Tanpa Tindakan --</option>
+            {% for t in tindakan %}
+            <option value="{{ t.id_tindakan }}"
+                    data-harga="{{ t.harga }}"
+                    {% if trx.id_tindakan == t.id_tindakan %}selected{% endif %}>
+                {{ t.nama_tindakan }} — Rp {{ "{:,.0f}".format(t.harga) }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <!-- Obat -->
+        <label>Ganti Obat (opsional)</label>
+        <select name="obat" id="pilih_obat" onchange="hitungTotal()">
+            <option value="">-- Tanpa Obat --</option>
+            {% for o in obat %}
+            <option value="{{ o.id_obat }}"
+                    data-harga="{{ o.harga }}"
+                    {% if detail_obat and detail_obat[0].id_obat == o.id_obat %}selected{% endif %}>
+                {{ o.nama_obat }} (stok: {{ o.stok }}) — Rp {{ "{:,.0f}".format(o.harga) }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Jumlah Obat</label>
+        <input type="number" name="jumlah" id="jumlah_obat" min="1"
+               value="{{ detail_obat[0].jumlah if detail_obat else 1 }}"
+               oninput="hitungTotal()">
+        <p class="note">* Stok obat lama akan dikembalikan otomatis saat disimpan.</p>
+
+        <!-- Estimasi total -->
+        <label>Estimasi Total Biaya (Rp)</label>
+        <input type="number" id="preview_total" readonly style="background:#F9FAFB;" placeholder="Otomatis terisi">
+
+        <button type="submit" class="btn-warning">💾 Simpan Perubahan</button>
+    </form>
+
+    <br>
+    <a href="/struk/{{ trx.id_transaksi }}" class="btn">← Kembali ke Struk</a>
+</div>
+
+<script>
+const biayaKamar = {{ trx.biaya_kamar | float }};
+
+function hitungTotal() {
+    const tindakanSel = document.getElementById('pilih_tindakan');
+    const tindakanOpt = tindakanSel.options[tindakanSel.selectedIndex];
+    const biayaTindakan = tindakanOpt.value ? parseFloat(tindakanOpt.dataset.harga || 0) : 0;
+
+    const obatSel = document.getElementById('pilih_obat');
+    const obatOpt = obatSel.options[obatSel.selectedIndex];
+    const jumlah  = parseInt(document.getElementById('jumlah_obat').value || 1);
+    const biayaObat = obatOpt.value ? parseFloat(obatOpt.dataset.harga || 0) * jumlah : 0;
+
+    document.getElementById('preview_total').value = biayaKamar + biayaTindakan + biayaObat;
+}
+
+// Hitung saat load
+hitungTotal();
+</script>
+</body>
+</html>

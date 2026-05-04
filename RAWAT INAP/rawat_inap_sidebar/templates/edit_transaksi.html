@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaksi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container slide-up">
+
+    <h1>Edit Transaksi</h1>
+
+    <form method="POST" action="/update_transaksi/{{ t.id_transaksi }}">
+        <div class="form-title">Perbarui Data Transaksi</div>
+
+        <label>Pasien</label>
+        <select name="pasien" required>
+            {% for p in pasien %}
+            <option value="{{ p.nik }}" {% if p.nik == t.id_pasien %}selected{% endif %}>{{ p.nama_pasien }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Tindakan</label>
+        <select name="tindakan" required>
+            {% for tk in tindakan %}
+            <option value="{{ tk.id_tindakan }}" {% if tk.id_tindakan == t.id_tindakan %}selected{% endif %}>{{ tk.nama_tindakan }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Biaya Tindakan (Rp)</label>
+        <input type="number" name="biaya" value="{{ t.biaya_tindakan }}" required>
+
+        <label>Obat (Opsional)</label>
+        <select name="obat">
+            <option value="">-- Pilih Obat --</option>
+            {% for o in obat %}
+            <option value="{{ o.id_obat }}" {% if d and o.id_obat == d.id_obat %}selected{% endif %}>{{ o.nama_obat }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Jumlah Obat</label>
+        <input type="number" name="jumlah" value="{{ d.jumlah if d else '' }}" placeholder="Jumlah obat">
+
+        <button type="submit">Update Transaksi</button>
+    </form>
+
+    <br>
+    <a href="/data_transaksi" class="btn" style="background:#F3F4F6;color:#374151;border:1px solid #E5E7EB;">← Kembali</a>
+</div>
+</body>
+</html>

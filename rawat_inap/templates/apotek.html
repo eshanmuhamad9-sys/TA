@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apotek</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+<div class="container slide-up">
+
+    <h1>Data Obat (Apotek)</h1>
+
+    <form method="POST" action="/tambah_obat">
+        <div class="form-title">Tambah Obat Baru</div>
+        <label>Nama Obat</label>
+        <input type="text" name="nama" placeholder="Nama obat" required>
+        <label>Harga (Rp)</label>
+        <input type="number" name="harga" placeholder="Contoh: 15000" required>
+        <label>Stok</label>
+        <input type="number" name="stok" placeholder="Jumlah stok" required>
+        <button type="submit">Tambah Obat</button>
+    </form>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <span>Daftar Stok Obat</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Obat</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in obat %}
+                <tr>
+                    <td>{{ o.nama_obat }}</td>
+                    <td>Rp {{ o.harga }}</td>
+                    <td>
+                        {% if o.stok < 10 %}
+                        <span class="badge badge-red">{{ o.stok }}</span>
+                        {% elif o.stok < 30 %}
+                        <span class="badge badge-amber">{{ o.stok }}</span>
+                        {% else %}
+                        <span class="badge badge-green">{{ o.stok }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+</body>
+</html>

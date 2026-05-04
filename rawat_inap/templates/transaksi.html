@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .info-box {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #1E40AF;
+            margin-bottom: 12px;
+            display: none;
+        }
+        .info-box span { font-weight: 600; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+        .badge-Reguler { background:#DBEAFE; color:#1D4ED8; }
+        .badge-VIP     { background:#FEF3C7; color:#B45309; }
+        .badge-Premium { background:#F3E8FF; color:#7C3AED; }
+        select[name="rawat_inap"] { margin-bottom: 0; }
+    </style>
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+<div class="container fade-in">
+
+    <h1>Transaksi Pasien</h1>
+
+    <form method="POST" action="/simpan_transaksi">
+        <div class="form-title">Form Transaksi Baru</div>
+
+        <!-- 1. Pilih Pasien -->
+        <label>Pilih Pasien</label>
+        <select name="pasien" id="pilih_pasien" onchange="loadRawat(this.value)" required>
+            <option value="">-- Pilih Pasien --</option>
+            {% for p in pasien %}
+            <option value="{{ p.nik }}">{{ p.nama_pasien }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- 2. Pilih Data Rawat Inap (muncul setelah pilih pasien) -->
+        <div id="rawat_section" style="display:none;">
+            <label>Data Rawat Inap</label>
+            <select name="rawat_inap" id="pilih_rawat" onchange="tampilInfoKamar(this)">
+                <option value="">-- Pilih Rawat Inap --</option>
+            </select>
+            <div class="info-box" id="info_kamar">
+                Ruangan: <span id="ik_ruangan">-</span>
+                &nbsp;|&nbsp; Kelas: <span id="ik_kelas">-</span>
+                &nbsp;|&nbsp; Masuk: <span id="ik_masuk">-</span>
+            </div>
+        </div>
+
+        <!-- 3. Pilih Tindakan -->
+        <label>Pilih Tindakan</label>
+        <select name="tindakan" id="pilih_tindakan" onchange="hitungTotal()">
+            <option value="">-- Tanpa Tindakan --</option>
+            {% for t in tindakan %}
+            <option value="{{ t.id_tindakan }}" data-harga="{{ t.harga }}">{{ t.nama_tindakan }} — Rp {{ "{:,.0f}".format(t.harga) }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- Keluhan Pasien -->
+        <label>Keluhan Pasien</label>
+        <textarea name="keluhan" placeholder="Contoh: Demam, batuk, nyeri kepala..." rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid #D1D5DB;font-size:14px;resize:vertical;font-family:inherit;"></textarea>
+
+<!-- Dokter yang Menangani -->
+        <label>Dokter yang Menangani</label>
+        <select name="dokter">
+            <option value="">-- Pilih Dokter --</option>
+            {% for d in dokter %}
+            <option value="{{ d.id_dokter }}">{{ d.nama_dokter }} — {{ d.spesialis }}</option>
+            {% endfor %}
+        </select>
+
+        
+        <!-- 4. Obat -->
+        <label>Pilih Obat (opsional)</label>
+        <select name="obat" id="pilih_obat" onchange="hitungTotal()">
+            <option value="">-- Tanpa Obat --</option>
+            {% for o in obat %}
+            <option value="{{ o.id_obat }}" data-harga="{{ o.harga }}">{{ o.nama_obat }} (stok: {{ o.stok }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Jumlah Obat</label>
+        <input type="number" name="jumlah" id="jumlah_obat" placeholder="Jumlah obat" min="1" value="1" oninput="hitungTotal()">
+
+        <!-- 5. Ringkasan biaya -->
+        <label>Estimasi Total Biaya (Rp)</label>
+        <input type="number" name="biaya" id="biaya" readonly placeholder="Otomatis terisi" style="background:#F9FAFB;">
+
+        <!-- 6. Metode Pembayaran -->
+        <label>Metode Pembayaran</label>
+        <select name="metode_pembayaran" required onchange="updateMetodeIcon(this)">
+            <option value="Cash">💵 Cash</option>
+            <option value="Transfer Bank">🏦 Transfer Bank</option>
+            <option value="BPJS">🏥 BPJS</option>
+            <option value="Asuransi">📋 Asuransi</option>
+        </select>
+
+        <button type="submit">Simpan Transaksi</button>
+    </form>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+
+<script>
+let rawatData = [];
+
+async function loadRawat(nik) {
+    const section = document.getElementById('rawat_section');
+    const sel     = document.getElementById('pilih_rawat');
+    document.getElementById('info_kamar').style.display = 'none';
+    sel.innerHTML = '<option value="">-- Pilih Rawat Inap --</option>';
+
+    if (!nik) { section.style.display = 'none'; hitungTotal(); return; }
+
+    const res  = await fetch(`/get_rawat_pasien/${nik}`);
+    rawatData  = await res.json();
+
+    rawatData.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id_rawat_inap;
+        opt.dataset.hargaMalam  = r.harga_per_malam;
+        opt.dataset.namaRuangan = r.nama_ruangan;
+        opt.dataset.kelas       = r.kelas;
+        opt.dataset.masuk       = r.tanggal_masuk;
+        opt.dataset.nomorKasur  = r.nomor_kasur;
+        const label = `${r.nama_ruangan} — ${r.nomor_kasur} [${r.kelas}] (Masuk: ${r.tanggal_masuk})`;
+        opt.textContent = label;
+        sel.appendChild(opt);
+    });
+
+    section.style.display = 'block';
+    hitungTotal();
+}
+
+function tampilInfoKamar(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    const box = document.getElementById('info_kamar');
+    if (!opt.value) { box.style.display = 'none'; hitungTotal(); return; }
+    document.getElementById('ik_ruangan').textContent = `${opt.dataset.namaRuangan} — ${opt.dataset.nomorKasur}`;
+    document.getElementById('ik_kelas').textContent   = opt.dataset.kelas;
+    document.getElementById('ik_masuk').textContent   = opt.dataset.masuk;
+    box.style.display = 'block';
+    hitungTotal();
+}
+
+function hitungTotal() {
+    // Biaya kamar (harga per malam × hari sampai hari ini, minimal 1)
+    let biayaKamar = 0;
+    const rawatSel = document.getElementById('pilih_rawat');
+    const rawatOpt = rawatSel ? rawatSel.options[rawatSel.selectedIndex] : null;
+    if (rawatOpt && rawatOpt.value) {
+        const hargaMalam = parseFloat(rawatOpt.dataset.hargaMalam || 0);
+        const masuk      = new Date(rawatOpt.dataset.masuk);
+        const today      = new Date();
+        const hari       = Math.max(Math.ceil((today - masuk) / 86400000), 1);
+        biayaKamar       = hargaMalam * hari;
+    }
+
+    // Biaya tindakan
+    const tindakanSel = document.getElementById('pilih_tindakan');
+    const tindakanOpt = tindakanSel.options[tindakanSel.selectedIndex];
+    const biayaTindakan = tindakanOpt.value ? parseFloat(tindakanOpt.dataset.harga || 0) : 0;
+
+    // Biaya obat
+    const obatSel = document.getElementById('pilih_obat');
+    const obatOpt = obatSel.options[obatSel.selectedIndex];
+    const jumlah  = parseInt(document.getElementById('jumlah_obat').value || 1);
+    const biayaObat = obatOpt.value ? parseFloat(obatOpt.dataset.harga || 0) * jumlah : 0;
+
+    document.getElementById('biaya').value = biayaKamar + biayaTindakan + biayaObat;
+}
+</script>
+</body>
+</html>

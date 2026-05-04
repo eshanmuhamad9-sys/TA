@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Perawat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+<div class="container slide-left">
+
+    <h1>Data Perawat</h1>
+
+    <form method="POST" action="/tambah_perawat">
+        <div class="form-title">Tambah Perawat Baru</div>
+        <label>Nama Perawat</label>
+        <input type="text" name="nama" placeholder="Nama lengkap perawat" required>
+        <button type="submit">Tambah Perawat</button>
+    </form>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <span>Daftar Perawat</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Perawat</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in perawat %}
+                <tr>
+                    <td>{{ p.id_perawat }}</td>
+                    <td>{{ p.nama_perawat }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+
+<div id="toast" class="toast info"><div class="toast-dot"></div><div><div class="toast-title">Halaman siap</div><div class="toast-msg">Data perawat dimuat</div></div></div>
+
+<script>
+function showToast(message, type="success") {
+    const toast = document.getElementById("toast");
+    toast.className = "toast show " + type;
+    setTimeout(() => { toast.className = "toast"; }, 3000);
+}
+window.onload = () => showToast("", "info");
+</script>
+</body>
+</html>
