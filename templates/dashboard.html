@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Klinik Rawat Inap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Chart.js override untuk dark mode */
+        .chart-container canvas { filter: none; }
+        .info-notice {
+            background: rgba(59,140,247,0.08);
+            border: 1px solid rgba(59,140,247,0.2);
+            border-radius: 12px; padding: 16px 20px;
+            color: var(--text2); font-size: 13px; margin-top: 16px;
+        }
+    </style>
+</head>
+<body class="with-sidebar">
+
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">🏥</div>
+        <span class="brand-name">Klinik Medika</span>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-avatar {% if session.role == 'admin' %}admin-avatar{% elif session.role == 'dokter' %}dokter-avatar{% else %}perawat-avatar{% endif %}">
+            {% if session.role == 'admin' %}👑{% elif session.role == 'dokter' %}👨‍⚕️{% else %}👩‍⚕️{% endif %}
+        </div>
+        <div class="profile-info">
+            <div class="profile-name">{{ session.username }}</div>
+            <div class="profile-role role-{{ session.role }}">{{ session.role | capitalize }}</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-label">Menu Utama</div>
+        <a href="/rawat"         class="nav-item">🛏️ Rawat Inap</a>
+        <a href="/pasien"        class="nav-item">🧑 Pasien</a>
+        <a href="/apotek"        class="nav-item">💊 Apotek</a>
+        <a href="/dokter"        class="nav-item">👨‍⚕️ Dokter</a>
+        <a href="/perawat"       class="nav-item">👩‍⚕️ Perawat</a>
+
+        {% if session.role == 'admin' %}
+        <div class="nav-label">Keuangan</div>
+        <a href="/transaksi"      class="nav-item">💳 Transaksi Baru</a>
+        <a href="/data_transaksi" class="nav-item">📊 Riwayat Transaksi</a>
+        {% endif %}
+
+        <div class="nav-label">Akun</div>
+        <a href="/logout" class="nav-item danger-nav">🚪 Logout</a>
+    </nav>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+    <div class="topbar">
+        <div>
+            <h1>📊 Dashboard Klinik</h1>
+            <div class="topbar-sub">Selamat datang, {{ session.username }}</div>
+        </div>
+        <div id="liveClock" class="live-clock"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card blue">
+            <div class="label">Pasien Terdaftar</div>
+            <h2>{{ pasien }}</h2>
+            <div class="stat-bar"><div class="stat-bar-fill"></div></div>
+        </div>
+        <div class="stat-card orange">
+            <div class="label">Pasien Dirawat</div>
+            <h2>{{ pasien_dirawat }}</h2>
+            <div class="stat-bar"><div class="stat-bar-fill" style="background:linear-gradient(90deg,#f59e0b,#f43f5e)"></div></div>
+        </div>
+
+        {% if session.role == 'admin' %}
+        <div class="stat-card green">
+            <div class="label">Total Transaksi</div>
+            <h2>{{ transaksi }}</h2>
+            <div class="stat-bar"><div class="stat-bar-fill" style="background:linear-gradient(90deg,#10b981,#2dd4bf)"></div></div>
+        </div>
+        <div class="stat-card purple">
+            <div class="label">Total Pendapatan</div>
+            <h2 style="font-size:20px">Rp {{ "{:,.0f}".format(uang) }}</h2>
+            <div class="stat-bar"><div class="stat-bar-fill" style="background:linear-gradient(90deg,#8b5cf6,#ec4899)"></div></div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if session.role == 'admin' %}
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">📈 Grafik Keuangan Klinik</div>
+            <div class="chart-tabs">
+                <button class="chart-tab active" onclick="switchChart('harian', this)">Harian</button>
+                <button class="chart-tab" onclick="switchChart('jam', this)">Detail Jam</button>
+            </div>
+        </div>
+
+        <div id="wrapper-harian">
+            <canvas id="myChartHarian" height="100"></canvas>
+        </div>
+        <div id="wrapper-jam" style="display: none;">
+            <canvas id="myChartJam" height="100"></canvas>
+        </div>
+    </div>
+    {% else %}
+    <div class="info-notice">
+        <p>⚠️ Akses Terbatas: Menu keuangan hanya dapat dilihat oleh Admin.</p>
+    </div>
+    {% endif %}
+</main>
+
+<script>
+    // Dark mode chart defaults
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(99,179,237,0.08)';
+
+    const ctxHarian = document.getElementById('myChartHarian').getContext('2d');
+    const gradH = ctxHarian.createLinearGradient(0, 0, 0, 300);
+    gradH.addColorStop(0, 'rgba(59,140,247,0.3)');
+    gradH.addColorStop(1, 'rgba(59,140,247,0)');
+    new Chart(ctxHarian, {
+        type: 'line',
+        data: {
+            labels: [{% for c in chart %}"{{ c.label_hari }}",{% endfor %}],
+            datasets: [{
+                label: 'Pendapatan (Rp)',
+                data: [{% for c in chart %}{{ c.total }},{% endfor %}],
+                borderColor: '#3b8cf7',
+                borderWidth: 2,
+                fill: true,
+                backgroundColor: gradH,
+                tension: 0.4,
+                pointBackgroundColor: '#3b8cf7',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
+            scales: {
+                x: { grid: { color: 'rgba(99,179,237,0.06)' }, ticks: { color: '#64748b' } },
+                y: { grid: { color: 'rgba(99,179,237,0.06)' }, ticks: { color: '#64748b' } }
+            }
+        }
+    });
+
+    const ctxJam = document.getElementById('myChartJam').getContext('2d');
+    new Chart(ctxJam, {
+        type: 'bar',
+        data: {
+            labels: [{% for j in chart_jam %}"{{ j.label_jam }} WIB",{% endfor %}],
+            datasets: [{
+                label: 'Nominal Transaksi (Rp)',
+                data: [{% for j in chart_jam %}{{ j.total }},{% endfor %}],
+                backgroundColor: 'rgba(45,212,191,0.3)',
+                borderColor: '#2dd4bf',
+                borderWidth: 1,
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
+            scales: {
+                x: { grid: { color: 'rgba(99,179,237,0.06)' }, ticks: { color: '#64748b' } },
+                y: { grid: { color: 'rgba(99,179,237,0.06)' }, ticks: { color: '#64748b' } }
+            }
+        }
+    });
+
+    function switchChart(type, btn) {
+        document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('wrapper-harian').style.display = (type === 'harian') ? 'block' : 'none';
+        document.getElementById('wrapper-jam').style.display = (type === 'jam') ? 'block' : 'none';
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const tgl = now.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+        const jam = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        document.getElementById('liveClock').innerHTML = `${tgl} &nbsp;|&nbsp; ${jam} WIB`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+</body>
+</html>

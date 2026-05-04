@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rawat Inap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+<div class="container slide-left">
+
+    <h1>Data Rawat Inap</h1>
+
+    <form method="POST" action="/tambah_rawat">
+        <div class="form-title">Form Rawat Inap Pasien</div>
+        <label>Pilih Pasien</label>
+        <select name="pasien" required>
+            <option value="">-- Pilih Pasien --</option>
+            {% for p in pasien %}
+            <option value="{{ p.nik }}">{{ p.nama_pasien }}</option>
+            {% endfor %}
+        </select>
+        <label>Pilih Kasur</label>
+        <select name="kasur" required>
+            <option value="">-- Pilih Kasur --</option>
+            {% for k in kasur_tersedia %}
+            <option value="{{ k.id_kasur }}">{{ k.nomor_kasur }} - {{ k.nama_ruangan }} ({{ k.kelas }})</option>
+            {% endfor %}
+        </select>
+        <label>Tanggal Masuk</label>
+        <input type="date" name="masuk" required>
+        <label>Tanggal Keluar</label>
+        <input type="date" name="keluar">
+        
+        <button type="submit">Tambah Data</button>
+    </form>
+
+    <div class="table-wrapper">
+        <div class="table-header">
+            <span>Daftar Pasien Rawat Inap</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Pasien</th>
+                    <th>Kasur</th>
+                    <th>Status</th>
+                   
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rawat %}
+                <tr>
+                    <td>{{ r.id_rawat_inap }}</td>
+                    <td>{{ r.nama_pasien }}</td>
+                    <td>{{ r.id_kasur }}</td>
+                    
+                    <td>
+                        {% if r.status == 'Aktif' %}
+                        <span class="badge badge-green">{{ r.status }}</span>
+                        {% elif r.status == 'Selesai' %}
+                        <span class="badge badge-blue">{{ r.status }}</span>
+                        {% else %}
+                        <span class="badge badge-gray">{{ r.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <a href="/" class="btn">← Kembali ke Dashboard</a>
+</div>
+
+<div id="toast" class="toast success">
+    <div class="toast-dot"></div>
+    <div><div class="toast-title">Data berhasil disimpan</div><div class="toast-msg">Rawat inap diperbarui</div></div>
+</div>
+
+<script>
+function showToast(type="success") {
+    const toast = document.getElementById("toast");
+    toast.className = "toast show " + type;
+    setTimeout(() => { toast.className = "toast"; }, 3000);
+}
+window.onload = () => showToast("success");
+</script>
+</body>
+</html>

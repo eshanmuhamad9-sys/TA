@@ -1,0 +1,309 @@
+/* ================================================
+   STATLOG.CSS — Dark Animated Login
+   Terinspirasi dari klinik_animated.html
+   ================================================ */
+
+/* ---- RESET ---- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ---- CSS VARIABLES ---- */
+:root {
+  --bg:     #0a0e1a;
+  --card:   #131929;
+  --card2:  #1a2236;
+  --border: rgba(99,179,237,0.14);
+  --border2:rgba(99,179,237,0.06);
+  --blue:   #3b8cf7;
+  --blue2:  #60a5fa;
+  --teal:   #2dd4bf;
+  --violet: #8b5cf6;
+  --rose:   #f43f5e;
+  --green:  #10b981;
+  --text:   #e2e8f0;
+  --text2:  #94a3b8;
+  --text3:  #64748b;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- NOISE OVERLAY ---- */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: .6;
+}
+
+/* ---- MESH ORBS ---- */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 500px 500px at -10% -10%, rgba(59,140,247,0.18), transparent),
+    radial-gradient(ellipse 400px 400px at 110% 40%,  rgba(139,92,246,0.14), transparent),
+    radial-gradient(ellipse 350px 350px at 40% 110%,  rgba(45,212,191,0.12), transparent);
+}
+
+/* ---- WRAPPER ---- */
+.login-wrapper {
+  display: flex;
+  height: 100vh;
+  position: relative; z-index: 1;
+}
+
+/* ---- GRID LINES ---- */
+.login-wrapper::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(99,179,237,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,179,237,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+
+/* ---- LEFT PANEL ---- */
+.left-panel {
+  width: 50%;
+  background: linear-gradient(135deg, rgba(30,41,59,0.95), rgba(15,22,40,0.98));
+  border-right: 1px solid var(--border);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  animation: slideInLeft 0.8s cubic-bezier(0.16,1,0.3,1) both;
+}
+.left-panel::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 400px 400px at 20% 30%, rgba(59,140,247,0.15), transparent),
+    radial-gradient(ellipse 300px 300px at 80% 80%, rgba(45,212,191,0.1), transparent);
+  pointer-events: none;
+}
+/* Decorative grid lines on left panel */
+.left-panel::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(99,179,237,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,179,237,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.overlay { display: none; }
+
+.left-content {
+  position: relative; z-index: 1;
+  max-width: 380px; padding: 32px;
+}
+.left-content h1 {
+  font-size: 28px; font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px; text-align: left;
+  line-height: 1.3;
+}
+.left-content h1 span {
+  background: linear-gradient(90deg, var(--blue2), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.left-content p {
+  font-size: 14px; color: var(--text2);
+  opacity: 0.9; line-height: 1.7;
+}
+
+/* Feature bullets on left */
+.left-features { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.left-feature {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px; color: var(--text2);
+}
+.left-feature-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--teal));
+  box-shadow: 0 0 8px rgba(59,140,247,0.5);
+  flex-shrink: 0;
+}
+
+/* ---- RIGHT PANEL ---- */
+.right-panel {
+  width: 50%;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  animation: fadeIn 0.8s ease 0.2s both;
+}
+
+/* ---- LOGIN CARD ---- */
+.login-container {
+  width: 380px; max-width: 90%;
+  background: rgba(13,18,35,0.9);
+  backdrop-filter: blur(30px);
+  padding: 36px 32px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  animation: loginReveal 0.8s cubic-bezier(0.16,1,0.3,1) 0.4s both;
+  position: relative; overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.login-container::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--blue2), var(--teal), transparent);
+  opacity: 0.6;
+}
+.login-container:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 50px 100px rgba(0,0,0,0.6), 0 0 30px rgba(59,140,247,0.06);
+}
+
+.login-container h2 {
+  font-size: 20px; font-weight: 700;
+  color: var(--text); margin-bottom: 6px;
+}
+.subtitle {
+  font-size: 13px; color: var(--text3);
+  margin-bottom: 24px;
+}
+
+/* ---- ROLE BUTTONS ---- */
+.role-box {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 20px;
+}
+.role-btn {
+  flex: 1; min-width: 80px; text-align: center;
+  padding: 10px 8px; border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer; font-size: 12px; font-weight: 500;
+  background: rgba(255,255,255,0.03);
+  color: var(--text2);
+  font-family: inherit;
+  transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+}
+.role-btn:hover {
+  background: rgba(59,140,247,0.1);
+  border-color: rgba(59,140,247,0.3);
+  color: var(--blue2);
+  transform: translateY(-2px);
+}
+.role-btn.active {
+  background: linear-gradient(135deg, var(--blue), #2563eb);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(59,140,247,0.3);
+  transform: translateY(-1px);
+}
+.role-btn:active { transform: scale(0.95); }
+
+/* ---- INPUT FIELDS ---- */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block; font-size: 12px; font-weight: 500;
+  color: var(--text3); margin-bottom: 6px; letter-spacing: 0.3px;
+}
+
+input, select {
+  width: 100%; padding: 11px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text); font-family: inherit;
+  font-size: 14px; outline: none;
+  transition: all 0.2s;
+}
+input::placeholder { color: var(--text3); }
+input:focus, select:focus {
+  border-color: rgba(59,140,247,0.5);
+  background: rgba(59,140,247,0.06);
+  box-shadow: 0 0 0 3px rgba(59,140,247,0.1);
+}
+select option { background: var(--card); color: var(--text); }
+
+/* ---- BUTTONS ---- */
+button {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--blue), #2563eb);
+  color: #fff; border: none; border-radius: 10px;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; margin-top: 8px;
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+button::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px rgba(59,140,247,0.4);
+}
+button:hover::before { opacity: 1; }
+button:active { transform: scale(0.98); }
+
+.btn-secondary {
+  background: linear-gradient(135deg, var(--green), #059669);
+}
+.btn-secondary:hover {
+  box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+}
+
+/* ---- DIVIDER ---- */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border2);
+  margin: 20px 0;
+}
+
+/* ---- REGISTER SECTION ---- */
+.register-section {
+  animation: fadeInUp 0.5s ease both;
+}
+.register-title {
+  font-size: 12px; color: var(--text3);
+  margin-bottom: 12px; text-align: center;
+}
+
+/* ---- ANIMATIONS ---- */
+@keyframes slideInLeft {
+  from { opacity:0; transform: translateX(-50px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+@keyframes fadeInUp {
+  from { opacity:0; transform: translateY(15px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes loginReveal {
+  from { opacity:0; transform: translateY(30px) scale(0.96); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(99,179,237,0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(99,179,237,0.4); }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .login-wrapper { flex-direction: column; height: auto; min-height: 100vh; }
+  .left-panel { width: 100%; min-height: 180px; }
+  .left-features { display: none; }
+  .right-panel { width: 100%; padding: 32px 20px; }
+  .login-container { width: 100%; }
+}

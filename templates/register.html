@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Klinik Rawat Inap</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='statlog.css') }}">
+</head>
+<body>
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+
+<div class="login-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <div class="overlay"></div>
+        <div class="left-content">
+            <h1>Join Our System</h1>
+            <p>Buat akun untuk mulai menggunakan sistem klinik.</p>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+        <div class="login-container">
+
+            <h2>Registrasi</h2>
+
+            {% if error %}
+                <p class="alert error">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Masukkan username" required>
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Masukkan password" required>
+                </div>
+
+                <div class="field">
+                    <label>Daftar sebagai</label>
+                    <select name="role">
+                        <option value="admin">Admin</option>
+                        <option value="dokter">Dokter</option>
+                        <option value="perawat">Perawat</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-secondary">Daftar</button>
+            </form>
+
+            <hr class="divider">
+
+            <p class="register-title">Sudah punya akun?</p>
+            <a href="/login">
+                <button>Login</button>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
